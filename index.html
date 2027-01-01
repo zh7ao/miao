@@ -1,0 +1,943 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <style>
+/* style.css */
+:root{
+  --ink:#0c1816;--ink-2:#122622;--ink-3:#18322d;
+  --celadon:#7fae9f;--celadon-2:#a8c9bc;
+  --gold:#d9b45b;--amber:#e2a84b;--paper:#f2ead9;
+  --line:rgba(217,180,91,.22);--glass:rgba(12,24,22,.72);--navh:60px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:calc(var(--navh) + 14px)}
+body{
+  margin:0;min-height:100%;
+  background:
+    radial-gradient(ellipse at 70% 12%,rgba(47,111,94,.20),transparent 55%),
+    radial-gradient(ellipse at 12% 70%,rgba(226,168,75,.08),transparent 50%),
+    linear-gradient(180deg,#0a1513 0%,#0c1816 45%,#07100e 100%);
+  background-attachment:fixed;color:var(--paper);
+  font-family:"PingFang SC","Microsoft YaHei","Noto Serif SC",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased;overflow-x:hidden;
+}
+
+/* ---------- 顶部导航 ---------- */
+.nav{
+  position:fixed;top:0;left:0;right:0;z-index:100;
+  display:flex;align-items:center;gap:18px;padding:0 22px;height:var(--navh);
+  background:var(--glass);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--line);
+}
+.nav-brand{font-size:14px;font-weight:800;letter-spacing:2px;color:var(--gold);white-space:nowrap}
+.nav-brand span{color:var(--celadon-2);font-weight:400;letter-spacing:0}
+.nav-count{margin-left:auto;font-size:12px;letter-spacing:1px;color:var(--celadon);font-variant-numeric:tabular-nums;white-space:nowrap}
+.nav-links{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;margin-left:8px}
+.nav-links::-webkit-scrollbar{display:none}
+.nav-links a{color:var(--celadon-2);text-decoration:none;font-size:13px;padding:8px 11px;border-radius:8px;white-space:nowrap;transition:.22s}
+.nav-links a:hover,.nav-links a.on{color:var(--gold);background:rgba(217,180,91,.1)}
+.progress{position:fixed;left:0;top:0;height:2px;width:0%;z-index:120;background:linear-gradient(90deg,var(--celadon),var(--gold));box-shadow:0 0 10px rgba(217,180,91,.6);transition:width .15s linear}
+
+/* ---------- 背景音乐按钮 ---------- */
+.music-btn{
+  position:fixed;left:22px;bottom:20px;z-index:130;
+  display:inline-flex;align-items:center;gap:8px;
+  padding:9px 14px;border-radius:999px;
+  border:1px solid var(--gold);
+  background:rgba(12,24,22,.84);
+  color:var(--gold);font-size:12px;letter-spacing:1px;
+  font-family:inherit;cursor:pointer;
+  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+  box-shadow:0 0 18px rgba(217,180,91,.18);
+  transition:.25s;white-space:nowrap;
+}
+.music-btn:hover{
+  background:rgba(217,180,91,.2);
+  box-shadow:0 0 24px rgba(217,180,91,.35);
+  transform:translateY(-1px);
+}
+.music-btn .music-icon{display:inline-block;font-size:14px;line-height:1;transition:transform .3s}
+.music-btn.playing{border-color:var(--celadon);color:var(--celadon);box-shadow:0 0 20px rgba(127,174,159,.3)}
+.music-btn.playing .music-icon{animation:musicSpin 2.4s linear infinite}
+.music-btn.paused .music-icon{opacity:.55}
+@keyframes musicSpin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+
+/* ---------- 图片通用 ---------- */
+.relic-pic{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;z-index:2;pointer-events:none}
+
+/* ---------- 四件文物实拍图适配 ---------- */
+.is-boat,.is-crown,.is-ram,.is-sword{background:var(--paper) !important;box-shadow:inset 0 0 0 1px rgba(217,180,91,.35)}
+.boat-photo,.crown-photo,.ram-photo,.sword-photo{
+  mix-blend-mode:multiply;object-fit:contain !important;padding:6px;border-radius:8px;
+}
+.boat-stage.is-boat .boat-photo,
+.crown-stage.is-crown .crown-photo,
+.ram-stage.is-ram .ram-photo{
+  position:absolute;inset:0;width:100%;height:100%;padding:10px;
+}
+.relic .glow.is-boat,.artifact .thumb.is-boat,.rel-art.is-boat,.tray-item .t-thumb.is-boat,
+.relic .glow.is-crown,.artifact .thumb.is-crown,.rel-art.is-crown,.tray-item .t-thumb.is-crown,
+.relic .glow.is-ram,.artifact .thumb.is-ram,.rel-art.is-ram,.tray-item .t-thumb.is-ram,
+.relic .glow.is-sword,.artifact .thumb.is-sword,.rel-art.is-sword,.tray-item .t-thumb.is-sword{
+  background:var(--paper) !important;
+}
+
+/* ---------- 首页手电筒 ---------- */
+.home{position:relative;height:100vh;height:100dvh;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.home::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:1;background:radial-gradient(ellipse at 70% 20%,rgba(47,111,94,.22),transparent 55%),radial-gradient(ellipse at 15% 80%,rgba(226,168,75,.10),transparent 50%),linear-gradient(180deg,#0a1513 0%,#0c1816 55%,#07100e 100%)}
+.home::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:1;background-image:linear-gradient(rgba(217,180,91,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(217,180,91,.035) 1px,transparent 1px);background-size:52px 52px}
+.home-layer{position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;gap:clamp(12px,4vw,60px);flex-wrap:wrap;padding:calc(var(--navh) + 30px) 5vw 40px}
+.relic{position:relative;text-align:center;width:clamp(104px,14vw,180px)}
+.relic .glow{position:relative;width:100%;aspect-ratio:3/4;overflow:hidden;border-radius:14px;background:radial-gradient(circle at 50% 30%,rgba(217,180,91,.35),transparent 65%),linear-gradient(160deg,rgba(127,174,159,.28),rgba(12,24,22,.9));border:1px solid rgba(217,180,91,.25);box-shadow:0 0 40px rgba(217,180,91,.10),inset 0 0 30px rgba(0,0,0,.5)}
+.relic .glow img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center;display:block;z-index:2;filter:saturate(.92) brightness(.96);transition:transform .65s cubic-bezier(.22,.72,.28,1),filter .45s}
+.relic:hover .glow img{transform:scale(1.06);filter:saturate(1) brightness(1)}
+.relic .rname{margin-top:10px;font-size:12px;letter-spacing:1px;color:var(--celadon);opacity:.8}
+.home-mask{position:absolute;inset:0;z-index:3;pointer-events:none;background:rgba(5,10,9,.9);-webkit-mask-image:radial-gradient(circle 130px at var(--mx,50%) var(--my,50%),transparent 0%,rgba(0,0,0,.5) 58%,#000 100%);mask-image:radial-gradient(circle 130px at var(--mx,50%) var(--my,50%),transparent 0%,rgba(0,0,0,.5) 58%,#000 100%)}
+.home-ring{position:absolute;z-index:4;pointer-events:none;width:240px;height:240px;border-radius:50%;left:var(--mx,50%);top:var(--my,50%);transform:translate(-50%,-50%);background:radial-gradient(circle,rgba(217,180,91,.10) 0%,transparent 68%);border:1px solid rgba(217,180,91,.22);box-shadow:0 0 60px rgba(217,180,91,.10)}
+.home-copy{position:absolute;z-index:6;left:50%;bottom:9%;transform:translateX(-50%);text-align:center;width:min(760px,90%);pointer-events:none;animation:riseIn 1.2s cubic-bezier(.22,.72,.28,1) both}
+@keyframes riseIn{from{opacity:0;transform:translateX(-50%) translateY(22px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
+.home-copy h1{margin:0;font-size:clamp(26px,4.6vw,52px);letter-spacing:8px;font-weight:900;color:var(--paper);text-shadow:0 0 44px rgba(217,180,91,.4)}
+.home-copy h1 em{font-style:normal;color:var(--gold)}
+.home-copy p{margin:14px 0 0;font-size:13px;letter-spacing:3px;color:var(--celadon-2)}
+.enter{display:inline-flex;align-items:center;gap:8px;margin-top:22px;padding:11px 26px;border-radius:26px;border:1px solid var(--gold);color:var(--gold);font-size:13px;letter-spacing:2px;text-decoration:none;background:rgba(217,180,91,.08);transition:.25s;pointer-events:auto}
+.enter:hover{background:rgba(217,180,91,.2);box-shadow:0 0 26px rgba(217,180,91,.3)}
+.home-tip{position:absolute;z-index:7;right:22px;bottom:20px;font-size:11px;letter-spacing:1px;color:var(--celadon);opacity:.7;pointer-events:none;animation:pulse 2.6s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:.35}50%{opacity:.85}}
+
+/* ---------- 开场视频 ---------- */
+.video-intro{
+  position:relative;max-width:1180px;margin:0 auto;
+  padding:40px 24px 64px;
+  border-top:1px solid var(--line);
+}
+.video-frame{
+  position:relative;width:100%;aspect-ratio:16/9;
+  border-radius:16px;overflow:hidden;
+  border:1px solid var(--line);
+  background:#050a09;
+  box-shadow:0 24px 60px rgba(0,0,0,.5),0 0 40px rgba(217,180,91,.08);
+}
+.video-frame::before{
+  content:"";position:absolute;inset:0;pointer-events:none;z-index:2;
+  border-radius:16px;
+  box-shadow:inset 0 0 0 1px rgba(217,180,91,.18);
+}
+.video-frame video{
+  width:100%;height:100%;object-fit:cover;display:block;background:#000;
+}
+.video-play{
+  position:absolute;inset:0;z-index:3;
+  display:flex;align-items:center;justify-content:center;gap:12px;
+  border:0;background:rgba(5,10,9,.45);
+  color:var(--gold);font-family:inherit;font-size:14px;letter-spacing:2px;
+  cursor:pointer;transition:.3s;
+}
+.video-play:hover{background:rgba(5,10,9,.62)}
+.video-play .play-icon{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:54px;height:54px;border-radius:50%;
+  border:1px solid var(--gold);
+  background:rgba(12,24,22,.7);
+  font-size:18px;line-height:1;
+  box-shadow:0 0 22px rgba(217,180,91,.35);
+}
+.video-play.hide{display:none}
+.video-caption{
+  margin:14px 4px 0;font-size:12px;letter-spacing:2px;
+  color:var(--celadon);text-align:right;opacity:.78;
+}
+
+/* ---------- 通用场景 ---------- */
+.scene{position:relative;max-width:1180px;margin:0 auto;padding:86px 24px 64px;border-top:1px solid var(--line)}
+.eyebrow{display:inline-flex;align-items:center;gap:10px;font-size:10.5px;letter-spacing:.28em;color:var(--gold);margin-bottom:14px}
+.eyebrow::before{content:"";width:26px;height:1px;background:var(--gold);box-shadow:0 0 8px rgba(217,180,91,.8)}
+.scene h2{font-size:clamp(24px,3.8vw,40px);letter-spacing:4px;font-weight:800;margin:0}
+.scene .desc{margin-top:12px;max-width:62ch;color:var(--celadon-2);font-size:14px;line-height:1.85}
+.mission{
+  display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap;
+  margin:24px 0 28px;padding:14px 18px;
+  border:1px solid var(--line);border-left:3px solid var(--gold);border-radius:12px;
+  background:linear-gradient(160deg,rgba(127,174,159,.08),rgba(12,24,22,.72));
+}
+.mission .dot{width:32px;height:32px;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(217,180,91,.14);color:var(--gold);font-size:14px;border:1px solid rgba(217,180,91,.35)}
+.mission h3{font-size:13px;color:var(--gold);letter-spacing:.08em;margin:0 0 4px;font-weight:700}
+.mission p{font-size:12.5px;color:var(--celadon-2);margin:0;line-height:1.7}
+.mission .count{font-size:11px;color:var(--celadon);white-space:nowrap;letter-spacing:.06em}
+
+/* ---------- 任务卡右侧：进度 + 下一关按钮 ---------- */
+.mission-right{
+  margin-left:auto;
+  display:flex;flex-direction:column;align-items:flex-end;gap:8px;
+  flex-shrink:0;
+}
+.next-btn{
+  padding:8px 16px;border-radius:20px;
+  border:1px solid var(--gold);
+  background:rgba(217,180,91,.1);color:var(--gold);
+  font-size:12px;letter-spacing:1px;font-family:inherit;
+  cursor:pointer;transition:.25s;white-space:nowrap;
+}
+.next-btn:hover:not(:disabled){
+  background:var(--gold);color:var(--ink);
+  box-shadow:0 0 22px rgba(217,180,91,.45);
+  transform:translateY(-1px);
+}
+.next-btn:disabled{opacity:.32;cursor:not-allowed}
+.next-btn.ready{animation:nextPulse 2s ease-in-out infinite}
+@keyframes nextPulse{
+  0%,100%{box-shadow:0 0 0 0 rgba(217,180,91,.45)}
+  50%{box-shadow:0 0 0 8px rgba(217,180,91,0)}
+}
+
+/* ---------- 场景 01 年代连线 ---------- */
+.era-pool{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:22px}
+.era-chip{padding:9px 16px;border-radius:22px;font-size:12.5px;color:var(--celadon-2);background:rgba(12,24,22,.6);border:1px solid var(--line);transition:.22s}
+.era-chip:hover{border-color:var(--gold);color:var(--paper)}
+.era-chip.sel{background:rgba(217,180,91,.16);border-color:var(--gold);color:var(--gold);box-shadow:0 0 16px rgba(217,180,91,.25)}
+.era-chip.used{opacity:.3;pointer-events:none;text-decoration:line-through}
+.artifact-row{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.artifact{position:relative;text-align:left;padding:14px;border-radius:14px;border:1px solid var(--line);background:rgba(12,24,22,.6);transition:.25s;cursor:pointer}
+.artifact:hover{border-color:var(--gold);transform:translateY(-3px)}
+.artifact.linked{border-color:var(--gold);box-shadow:0 0 22px rgba(217,180,91,.18)}
+.artifact .thumb{position:relative;aspect-ratio:3/4;border-radius:10px;background:linear-gradient(160deg,rgba(127,174,159,.14),rgba(12,24,22,.85));overflow:hidden}
+.artifact .thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;z-index:2}
+.artifact .nm{font-size:13px;font-weight:700;line-height:1.45;margin-top:8px}
+.artifact .role{font-size:10px;letter-spacing:.14em;color:var(--gold);margin-top:6px}
+.artifact .era-badge{position:absolute;top:-1px;right:-1px;background:var(--gold);color:var(--ink);font-size:10px;padding:3px 8px;border-radius:0 12px 0 10px;opacity:0;transform:translateY(-4px);transition:.25s}
+.artifact.linked .era-badge{opacity:1;transform:none}
+
+/* ---------- 场景 02 铁剑水位 ---------- */
+.sword-wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:34px;align-items:center}
+.sword-stage{position:relative;padding:12px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:radial-gradient(circle at 50% 20%,rgba(127,174,159,.12),rgba(12,24,22,.85))}
+.sword-stage .stage-inner{
+  position:relative;width:100%;height:460px;overflow:hidden;border-radius:10px;
+  background:var(--paper) !important;
+  display:flex;align-items:center;justify-content:center;
+}
+.sword-stage.is-sword .sword-photo{
+  height:100%;width:auto;max-width:100%;
+  padding:10px;display:block;position:relative;z-index:2;
+  object-fit:contain !important;mix-blend-mode:multiply;
+}
+.water-mask{
+  position:absolute;left:0;right:0;bottom:0;height:0%;
+  background:linear-gradient(to top,rgba(127,174,159,.88),rgba(127,174,159,.30));
+  z-index:3;pointer-events:none;transition:height .12s linear;
+  box-shadow:0 -4px 18px rgba(127,174,159,.35);
+}
+.sword-panel{display:flex;flex-direction:column;gap:18px}
+.readout{font-size:11px;letter-spacing:.14em;color:var(--celadon);border:1px solid var(--line);padding:10px 14px;border-radius:12px;background:rgba(12,24,22,.6)}
+.readout b{color:var(--gold);font-size:24px;letter-spacing:.02em;text-shadow:0 0 18px rgba(217,180,91,.5)}
+input[type=range]{-webkit-appearance:none;width:100%;height:4px;border-radius:20px;background:rgba(217,180,91,.2);outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:var(--gold);cursor:grab;border:4px solid var(--ink);box-shadow:0 0 0 1px var(--gold),0 0 14px rgba(217,180,91,.5)}
+input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--gold);cursor:grab;border:4px solid var(--ink)}
+.qa-card{border:1px solid var(--line);border-left:3px solid var(--celadon);border-radius:10px;padding:14px 16px;background:rgba(12,24,22,.7);opacity:0;transform:translateY(8px);transition:.45s;pointer-events:none}
+.qa-card.show{opacity:1;transform:none;pointer-events:auto}
+.qa-card .q{font-size:14px;font-weight:700;margin-bottom:8px;color:var(--celadon)}
+.qa-card .a{font-size:12.5px;color:var(--celadon-2);line-height:1.85}
+.src-tag{display:inline-block;margin-top:10px;font-size:9.5px;letter-spacing:.08em;color:var(--celadon);border:1px solid rgba(127,174,159,.5);border-radius:20px;padding:3px 10px;background:rgba(127,174,159,.06)}
+
+/* ---------- 场景 03 玉船 ---------- */
+.boat-wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:34px;align-items:center}
+.boat-stage{position:relative;aspect-ratio:4/3;padding:14px;border:1px solid var(--line);border-radius:14px;background:radial-gradient(circle at 50% 30%,rgba(127,174,159,.14),rgba(12,24,22,.85));overflow:hidden}
+.boat-stage .relic-pic{border-radius:10px}
+.hotspot{
+  position:absolute;width:28px;height:28px;border-radius:50%;
+  transform:translate(-50%,-50%);
+  border:2px dashed #ff4d4d;
+  background:rgba(255,77,77,.18);
+  color:#ff6b6b;
+  font-size:11px;font-weight:700;
+  display:flex;align-items:center;justify-content:center;
+  transition:.25s;cursor:pointer;z-index:5;
+  box-shadow:0 0 0 3px rgba(255,77,77,.15),0 0 10px rgba(255,77,77,.35);
+}
+.hotspot:hover{background:#ff4d4d;color:#fff;transform:translate(-50%,-50%) scale(1.12)}
+.hotspot.done{background:rgba(255,77,77,.35);color:#fff;border-color:#ff4d4d;box-shadow:0 0 16px rgba(255,77,77,.65)}
+.hotspot::after{
+  content:"";position:absolute;inset:-7px;border-radius:50%;
+  border:1px dashed rgba(255,77,77,.65);opacity:.6;
+  animation:pulse2 2.2s ease-out infinite;
+}
+.hotspot.done::after{animation:none;opacity:0}
+@keyframes pulse2{0%{transform:scale(.75);opacity:.55}100%{transform:scale(1.7);opacity:0}}
+.detail-panel{border:1px solid var(--line);border-radius:14px;background:linear-gradient(160deg,rgba(127,174,159,.08),rgba(12,24,22,.8));padding:18px;min-height:190px}
+.detail-panel .q{font-size:13px;font-weight:700;margin-bottom:8px;color:var(--gold)}
+.detail-panel .body{font-size:12.5px;color:var(--celadon-2);line-height:1.9}
+.detail-empty{color:var(--celadon);opacity:.6;font-size:12.5px}
+.collect-row{display:flex;gap:8px;margin-top:14px}
+.collect-dot{width:22px;height:22px;border-radius:50%;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:9px;color:var(--celadon);opacity:.6;transition:.25s}
+.collect-dot.on{background:var(--gold);color:var(--ink);border-color:var(--gold);opacity:1}
+
+/* ---------- 场景 04 礼冠 ---------- */
+.crown-wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:34px;align-items:center}
+.crown-stage{position:relative;aspect-ratio:1;padding:14px;border:1px solid var(--line);border-radius:14px;background:radial-gradient(circle at 50% 35%,rgba(127,174,159,.14),rgba(12,24,22,.85));overflow:hidden}
+.crown-stage .relic-pic{border-radius:10px}
+.crown-hot{
+  position:absolute;width:70px;height:70px;border-radius:50%;
+  transform:translate(-50%,-50%);
+  border:2px dashed #ff4d4d;
+  background:rgba(255,77,77,.08);
+  cursor:pointer;transition:.25s;z-index:5;
+  box-shadow:0 0 0 3px rgba(255,77,77,.12),0 0 14px rgba(255,77,77,.3);
+}
+.crown-hot:hover{border-color:#ff6b6b;background:rgba(255,77,77,.22)}
+.crown-hot.active{
+  border-color:#ff4d4d;border-style:solid;background:rgba(255,77,77,.28);
+  box-shadow:0 0 22px rgba(255,77,77,.55);
+}
+.crown-list{display:flex;flex-direction:column;gap:10px}
+.crown-item{display:flex;align-items:center;gap:14px;text-align:left;padding:13px 16px;border:1px solid var(--line);border-radius:12px;background:rgba(12,24,22,.6);transition:.25s}
+.crown-item:hover{border-color:var(--gold);transform:translateX(4px)}
+.crown-item.active{border-color:var(--gold);background:rgba(217,180,91,.08);box-shadow:0 0 18px rgba(217,180,91,.18)}
+.crown-item .idx{width:24px;height:24px;flex:none;border-radius:50%;border:1px solid var(--gold);color:var(--gold);display:flex;align-items:center;justify-content:center;font-size:10px}
+.crown-item .txt{font-size:13px;font-weight:700}
+.crown-item .txt small{display:block;font-weight:400;color:var(--celadon);font-size:11px;margin-top:2px;opacity:.8}
+.info-card{margin-top:18px;padding:18px;border:1px solid var(--gold);border-radius:14px;background:linear-gradient(160deg,rgba(217,180,91,.10),rgba(12,24,22,.85));box-shadow:0 0 26px rgba(217,180,91,.18);opacity:0;transform:translateY(12px);transition:.5s;pointer-events:none}
+.info-card.show{opacity:1;transform:none;pointer-events:auto}
+.info-card h4{margin:0 0 10px;font-size:11px;letter-spacing:.16em;color:var(--gold);font-weight:600}
+.info-card ul{margin:0;padding-left:18px;color:var(--celadon-2);font-size:12.5px;line-height:2}
+.info-card li::marker{color:var(--gold)}
+
+/* ---------- 场景 05 羊尊 ---------- */
+.ram-wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:34px;align-items:center}
+.ram-stage{position:relative;aspect-ratio:4/3;padding:14px;border:1px solid var(--line);border-radius:14px;background:radial-gradient(circle at 50% 40%,rgba(127,174,159,.14),rgba(12,24,22,.85));overflow:hidden}
+.ram-stage .relic-pic{border-radius:10px}
+.ram-hot{
+  position:absolute;width:72px;height:72px;border-radius:50%;
+  transform:translate(-50%,-50%);
+  border:2px dashed #ff4d4d;
+  background:rgba(255,77,77,.08);
+  cursor:pointer;transition:.25s;z-index:5;
+  box-shadow:0 0 0 3px rgba(255,77,77,.12),0 0 14px rgba(255,77,77,.3);
+}
+.ram-hot:hover{border-color:#ff6b6b;background:rgba(255,77,77,.22)}
+.ram-hot.active{
+  border-color:#ff4d4d;border-style:solid;background:rgba(255,77,77,.28);
+  box-shadow:0 0 22px rgba(255,77,77,.55);
+}
+.ram-list{display:flex;flex-direction:column;gap:10px}
+.ram-item{display:flex;align-items:center;gap:14px;text-align:left;padding:13px 16px;border:1px solid var(--line);border-radius:12px;background:rgba(12,24,22,.6);transition:.25s}
+.ram-item:hover,.ram-item.active{border-color:var(--celadon);background:rgba(127,174,159,.08);transform:translateX(4px)}
+.ram-item .idx{font-size:10px;color:var(--celadon);letter-spacing:.1em}
+.ram-item .txt{font-size:13px;font-weight:700}
+.ram-item .txt small{display:block;font-weight:400;color:var(--celadon);font-size:11px;margin-top:2px;opacity:.8}
+.ram-final{margin-top:16px;padding:14px 16px;border-left:3px solid var(--celadon);border-radius:10px;background:rgba(12,24,22,.7);font-size:13px;opacity:0;transition:.5s}
+.ram-final.show{opacity:1}
+
+/* ---------- 场景 06 关系 ---------- */
+.era-summary{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:22px}
+.sum-item{padding:11px 13px;border:1px solid var(--line);border-radius:10px;background:rgba(12,24,22,.6)}
+.sum-item .k{font-size:9.5px;letter-spacing:.08em;color:var(--celadon);opacity:.75}
+.sum-item .v{font-weight:700;font-size:12px;margin-top:4px;color:var(--paper)}
+.sum-item .v.none{color:var(--celadon);font-weight:400;opacity:.6}
+.rel-canvas{position:relative;padding:22px;border:1px dashed var(--line);border-radius:14px;background:rgba(12,24,22,.6)}
+.rel-artifacts{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.rel-art{position:relative;aspect-ratio:3/4;padding:10px;border:1px solid var(--line);border-radius:12px;background:rgba(12,24,22,.8);overflow:hidden;transition:.25s;cursor:pointer}
+.rel-art:hover{border-color:var(--gold);transform:translateY(-3px)}
+.rel-art.sel{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold) inset,0 0 20px rgba(217,180,91,.25)}
+.rel-art img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;z-index:2}
+.rel-popup{margin-top:18px;padding:16px;border:1px solid var(--gold);border-radius:12px;background:rgba(12,24,22,.85);display:none;box-shadow:0 0 22px rgba(217,180,91,.2)}
+.rel-popup.show{display:block;animation:pop .25s ease}
+@keyframes pop{from{transform:scale(.96);opacity:0}to{transform:none;opacity:1}}
+.rel-popup p{font-size:12.5px;color:var(--celadon-2);margin:0 0 10px}
+.rel-tags{display:flex;flex-wrap:wrap;gap:8px}
+.rel-tags button{padding:7px 14px;border:1px solid var(--line);border-radius:20px;background:rgba(12,24,22,.6);color:var(--celadon-2);font-size:11.5px;transition:.25s}
+.rel-tags button:hover{border-color:var(--gold);color:var(--gold);background:rgba(217,180,91,.08)}
+.rel-log{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.log-chip{padding:6px 13px;border:1px solid var(--celadon);border-radius:20px;color:var(--celadon);font-size:11px;background:rgba(127,174,159,.06);animation:pop .3s ease}
+
+/* ---------- 场景 07 剖面 ---------- */
+.profile{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:rgba(12,24,22,.7)}
+.profile-col{display:flex;flex-direction:column;border-right:1px solid var(--line)}
+.profile-col:last-child{border-right:none}
+.zone{flex:1;min-height:150px;padding:16px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:8px;transition:.22s;cursor:pointer}
+.zone:last-child{border-bottom:none}
+.zone.over{background:rgba(217,180,91,.08);outline:1px dashed var(--gold);outline-offset:-8px}
+.zone .zlabel{font-size:10px;letter-spacing:.18em;color:var(--celadon);opacity:.7}
+.zone .zlabel b{display:block;color:var(--gold);font-size:12px;margin-top:2px;letter-spacing:.06em;opacity:1}
+.zone .slot{margin-top:auto;min-height:46px;padding-top:10px;border-top:1px dashed var(--line);font-size:12px;color:var(--celadon);opacity:.6;line-height:1.65}
+.zone .slot.filled{opacity:1;color:var(--paper);border-top-color:var(--gold)}
+.zone .slot b{display:block;color:var(--gold);font-size:11px;margin-bottom:3px;letter-spacing:.04em}
+.tray{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:22px}
+.tray-item{display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px;border:1px solid var(--line);border-radius:12px;background:rgba(12,24,22,.6);cursor:grab;touch-action:none;transition:.22s}
+.tray-item:hover{border-color:var(--gold);transform:translateY(-3px)}
+.tray-item.placed{opacity:.25;pointer-events:none}
+.tray-item.sel{border-color:var(--gold);box-shadow:0 0 20px rgba(217,180,91,.25)}
+.tray-item .t-thumb{position:relative;width:100%;aspect-ratio:3/4;border-radius:8px;overflow:hidden;background:linear-gradient(160deg,rgba(127,174,159,.14),rgba(12,24,22,.85))}
+.tray-item .t-thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;z-index:2}
+.tray-item .t-name{font-size:11px;color:var(--celadon-2);text-align:center;line-height:1.4}
+.drag-ghost{position:fixed;z-index:999;pointer-events:none;opacity:.9;transform:scale(1.04) rotate(-2deg);filter:drop-shadow(0 18px 28px rgba(0,0,0,.5))}
+
+/* ---------- 终章 ---------- */
+.epilogue-note{padding:16px 20px;border-radius:14px;border:1px solid var(--line);border-left:2px solid var(--gold);background:rgba(127,174,159,.06);font-size:13px;line-height:1.9;color:rgba(200,220,212,.88)}
+.epilogue-grid{display:grid;gap:14px;grid-template-columns:repeat(4,1fr);margin-top:16px}
+.epilogue-card{position:relative;overflow:hidden;padding:18px;border-radius:14px;background:linear-gradient(160deg,rgba(127,174,159,.10),rgba(12,24,22,.55));border:1px solid var(--line);transition:transform .35s cubic-bezier(.22,.72,.28,1),border-color .35s,box-shadow .35s}
+.epilogue-card::before{content:"";position:absolute;inset:0;opacity:0;transition:.4s;background:radial-gradient(circle at 20% 0%,rgba(217,180,91,.16),transparent 62%)}
+.epilogue-card:hover{transform:translateY(-5px);border-color:rgba(217,180,91,.5);box-shadow:0 18px 40px rgba(0,0,0,.42)}
+.epilogue-card:hover::before{opacity:1}
+.epilogue-card .glyph{font-size:26px;line-height:1;margin-bottom:10px;filter:saturate(.85)}
+.epilogue-card h3{margin:0 0 8px;font-size:15px;letter-spacing:1px;font-weight:700}
+.epilogue-card p{margin:0;font-size:12.5px;line-height:1.8;color:rgba(168,201,188,.82)}
+.to-top{display:inline-block;margin-top:22px;padding:10px 22px;border-radius:999px;border:1px solid var(--line);background:rgba(217,180,91,.08);color:var(--gold);font-size:12px;letter-spacing:2px;cursor:pointer;transition:.3s;font-family:inherit}
+.to-top:hover{background:rgba(217,180,91,.2);border-color:var(--gold)}
+.reveal{opacity:0;transform:translateY(26px);transition:opacity .75s cubic-bezier(.22,.72,.28,1),transform .75s cubic-bezier(.22,.72,.28,1);transition-delay:var(--d,0s)}
+.scene.visible .reveal{opacity:1;transform:none}
+.footer{max-width:1180px;margin:0 auto;padding:48px 24px 60px;border-top:1px solid var(--line);color:var(--celadon);font-size:11.5px;letter-spacing:1px;display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between}
+.footer b{color:var(--gold);font-weight:600}
+
+/* ---------- 响应式 ---------- */
+@media(hover:hover){#home{cursor:none}}
+@media(hover:none){.home-mask,.home-ring{display:none}}
+@media(max-width:900px){.epilogue-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:860px){
+  .sword-wrap,.boat-wrap,.crown-wrap,.ram-wrap{grid-template-columns:1fr;gap:22px}
+  .artifact-row,.tray,.rel-artifacts,.era-summary{grid-template-columns:repeat(2,1fr)}
+  .profile{grid-template-columns:1fr}
+  .profile-col{border-right:none;border-bottom:1px solid var(--line)}
+  .profile-col:last-child{border-bottom:none}
+  .sword-stage .stage-inner{height:380px}
+}
+@media(max-width:640px){
+  :root{--navh:54px}
+  .nav{gap:10px;padding:0 14px}
+  .nav-brand{font-size:13px;letter-spacing:1px}
+  .nav-brand span{display:none}
+  .nav-count{display:none}
+  .nav-links a{padding:7px 8px;font-size:12px}
+  .home-copy{bottom:12%}
+  .home-copy h1{letter-spacing:4px}
+  .scene{padding:66px 18px 50px}
+  .video-intro{padding:30px 18px 50px}
+  .artifact-row,.tray,.rel-artifacts,.era-summary{grid-template-columns:1fr}
+  .epilogue-grid{grid-template-columns:1fr}
+  .relic{width:clamp(90px,20vw,140px)}
+  .crown-hot,.ram-hot{width:56px;height:56px}
+  .sword-stage .stage-inner{height:340px}
+  .mission-right{margin-left:0;width:100%;flex-direction:row;align-items:center;justify-content:space-between}
+  .music-btn{left:14px;bottom:14px;padding:8px 12px;font-size:11px}
+  .video-play{font-size:13px}
+  .video-play .play-icon{width:46px;height:46px;font-size:16px}
+}
+
+</style>
+  <title>导出页面</title>
+</head>
+<body>
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>一河四器 · 千年运河 | 扬州中国大运河博物馆</title>
+<!--
+  图片路径：
+  images/crown.png  → 隋萧后钿钗礼冠
+  images/sword.png  → 镇水铁剑（竖长图）
+  images/boat.png   → 白玉渔家乐船形摆件
+  images/ram.png    → 掐丝珐琅缠枝花卉鎏金羊型尊
+  images/video-poster.jpg → 视频封面（可选）
+
+  视频路径：
+  videos/intro.mp4  → 开场视频（点击后才加载）
+  音乐路径：
+  audio/bgm.mp3     → 背景音乐（循环播放）
+-->
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- 背景音乐：循环播放 -->
+<audio id="bgm" loop preload="auto">
+  <source src="audio/bgm.mp3" type="audio/mpeg">
+  <source src="audio/bgm.ogg" type="audio/ogg">
+</audio>
+
+<!-- 音乐开关按钮 -->
+<button class="music-btn paused" id="musicBtn" type="button" aria-label="背景音乐开关" title="点击播放 / 暂停背景音乐">
+  <span class="music-icon">♪</span>
+  <span class="music-text">音乐已暂停</span>
+</button>
+
+<div class="progress" id="progress"></div>
+
+<nav class="nav">
+  <div class="nav-brand">一河四器<span> · 千年运河</span></div>
+  <div class="nav-count" id="navCount">01 / 09</div>
+  <div class="nav-links" id="navLinks">
+    <a href="#home" class="on">序</a>
+    <a href="#s1">年代</a>
+    <a href="#s2">水情</a>
+    <a href="#s3">船上</a>
+    <a href="#s4">礼冠</a>
+    <a href="#s5">羊尊</a>
+    <a href="#s6">关系</a>
+    <a href="#s7">同屏</a>
+    <a href="#s8">终章</a>
+  </div>
+</nav>
+
+<section id="home" class="home">
+  <div class="home-layer" id="homeLayer">
+    <div class="relic">
+      <div class="glow is-crown">
+        <img class="crown-photo" src="images/crown.png" alt="隋萧后钿钗礼冠" onerror="this.style.opacity=.2">
+      </div>
+      <div class="rname">隋萧后钿钗礼冠</div>
+    </div>
+
+    <div class="relic">
+      <div class="glow is-sword">
+        <img class="sword-photo" src="images/sword.png" alt="镇水铁剑" onerror="this.style.opacity=.2">
+      </div>
+      <div class="rname">镇水铁剑</div>
+    </div>
+
+    <div class="relic">
+      <div class="glow is-boat">
+        <img class="boat-photo" src="images/boat.png" alt="白玉渔家乐船形摆件" onerror="this.style.opacity=.2">
+      </div>
+      <div class="rname">白玉渔家乐船形摆件</div>
+    </div>
+
+    <div class="relic">
+      <div class="glow is-ram">
+        <img class="ram-photo" src="images/ram.png" alt="掐丝珐琅缠枝花卉鎏金羊型尊" onerror="this.style.opacity=.2">
+      </div>
+      <div class="rname">掐丝珐琅缠枝花卉鎏金羊型尊</div>
+    </div>
+  </div>
+  <div class="home-mask"></div>
+  <div class="home-ring"></div>
+  <div class="home-copy">
+    <h1>一河<em>四器</em></h1>
+    <p>从礼冠到羊尊，四件文物如何讲一条运河</p>
+    <a class="enter" href="#s1">开始探索 →</a>
+  </div>
+  <div class="home-tip">移动鼠标点亮文物</div>
+</section>
+
+<!-- ============ 开场视频：点击后才加载 ============ -->
+<div class="video-intro">
+  <div class="video-frame">
+    <video id="introVideo"
+           controls
+           playsinline
+           preload="none"
+           poster="images/video-poster.jpg"
+           data-src="videos/intro.mp4">
+      您的浏览器不支持 HTML5 视频播放。
+    </video>
+    <button class="video-play" id="videoPlay" type="button" aria-label="点击播放视频">
+      <span class="play-icon" aria-hidden="true">▶</span>
+      <span class="play-text">点击播放</span>
+    </button>
+  </div>
+  <p class="video-caption">千年运河 · 流动的中国史</p>
+</div>
+
+<section class="scene" id="s1">
+  <div class="scene-head">
+    <span class="eyebrow">SCENE 01</span>
+    <h2>先把年代连上</h2>
+    <p class="desc">四件文物，四个年代标签。先选一个年代，再点文物完成连线。不用怕连错，后面你会自己修正。</p>
+  </div>
+  <div class="mission">
+    <div class="dot">✦</div>
+    <div>
+      <h3>文物与年代连线</h3>
+      <p>为四件文物各连一个年代标签，连线会被记录，并在“回到开头”回看。</p>
+    </div>
+    <div class="mission-right">
+      <div class="count" id="s1Count">已连 0 / 4</div>
+      <button class="next-btn" data-next="s2" type="button">下一关 →</button>
+    </div>
+  </div>
+  <div class="era-pool" id="eraPool"></div>
+  <div class="artifact-row" id="artifactRow">
+    <button class="artifact" data-art="crown" type="button">
+      <span class="era-badge"></span>
+      <div class="thumb is-crown">
+        <img class="crown-photo" src="images/crown.png" alt="隋萧后钿钗礼冠" onerror="this.style.opacity=.2">
+      </div>
+      <div class="nm">隋萧后钿钗礼冠</div>
+      <div class="role">礼制秩序</div>
+    </button>
+
+    <button class="artifact" data-art="sword" type="button">
+      <span class="era-badge"></span>
+      <div class="thumb is-sword">
+        <img class="sword-photo" src="images/sword.png" alt="镇水铁剑" onerror="this.style.opacity=.2">
+      </div>
+      <div class="nm">镇水铁剑</div>
+      <div class="role">治水管理</div>
+    </button>
+
+    <button class="artifact" data-art="boat" type="button">
+      <span class="era-badge"></span>
+      <div class="thumb is-boat">
+        <img class="boat-photo" src="images/boat.png" alt="白玉渔家乐船形摆件" onerror="this.style.opacity=.2">
+      </div>
+      <div class="nm">白玉渔家乐船形摆件</div>
+      <div class="role">民生生计</div>
+    </button>
+
+    <button class="artifact" data-art="ram" type="button">
+      <span class="era-badge"></span>
+      <div class="thumb is-ram">
+        <img class="ram-photo" src="images/ram.png" alt="掐丝珐琅缠枝花卉鎏金羊型尊" onerror="this.style.opacity=.2">
+      </div>
+      <div class="nm">掐丝珐琅缠枝花卉鎏金羊型尊</div>
+      <div class="role">工艺网络</div>
+    </button>
+  </div>
+</section>
+
+<section class="scene" id="s2">
+  <div class="scene-head">
+    <span class="eyebrow">SCENE 02</span>
+    <h2>水要往哪里去</h2>
+    <p class="desc">拖动水位滑块，看这把 7.5 米长的铁剑如何与水面共处。水位下降时，会触发一段关于“如何观测水情”的问句。</p>
+  </div>
+  <div class="mission">
+    <div class="dot">≈</div>
+    <div>
+      <h3>水情操控</h3>
+      <p>把水位降到“剑柄露出”阈值以下，观察铁剑与水面的关系。</p>
+    </div>
+    <div class="mission-right">
+      <div class="count" id="s2Count">等待操控</div>
+      <button class="next-btn" data-next="s3" type="button">下一关 →</button>
+    </div>
+  </div>
+  <div class="sword-wrap">
+    <div class="sword-stage is-sword">
+      <div class="stage-inner">
+        <img class="sword-img sword-photo" id="swordImg" src="images/sword.png" alt="镇水铁剑" onerror="this.style.opacity=.2">
+        <div class="water-mask" id="waterMask"></div>
+      </div>
+    </div>
+    <div class="sword-panel">
+      <div class="readout">剑柄露出河面 <b id="swordReadout">7.5</b> 米</div>
+      <input type="range" id="swordSlider" min="0" max="100" value="0" aria-label="水位">
+      <div class="qa-card" id="swordQA">
+        <p class="q">如果没有水文站，一个官员怎么知道水该不该防？</p>
+        <p class="a">古人以剑镇水——剑是与“蛟”战斗的象征，把无法掌控的水患，交给一件可被看见的器物去对峙。这把剑长 7.5 米、重约 1539.8 公斤，剑柄有“康熙丁酉二月知兖州府事山阴金一凤置”铭文，为治理泗水水患而铸，插入河底，不是武器。</p>
+        <span class="src-tag">媒体采访提到“刻度观测水位”，此说待核实</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="scene" id="s3">
+  <div class="scene-head">
+    <span class="eyebrow">SCENE 03</span>
+    <h2>船上的日子</h2>
+    <p class="desc">点击船上的 1—4 号热点。如果这是你在船上的一天，这些细节在告诉你什么？</p>
+  </div>
+  <div class="mission">
+    <div class="dot">⌕</div>
+    <div>
+      <h3>玉船细节探索</h3>
+      <p>掌橹的人、蹲踞的人、船篷动物、底座镂雕波浪。</p>
+    </div>
+    <div class="mission-right">
+      <div class="count" id="s3Count">已发现 0 / 4</div>
+      <button class="next-btn" data-next="s4" type="button">下一关 →</button>
+    </div>
+  </div>
+  <div class="boat-wrap">
+    <div class="boat-stage is-boat" id="boatStage">
+      <img class="relic-pic boat-photo" id="boatImg" src="images/boat.png" alt="白玉渔家乐船形摆件" onerror="this.style.opacity=.2">
+      <button class="hotspot" data-hot="0" style="left:17%;top:48%">1</button>
+      <button class="hotspot" data-hot="1" style="left:87%;top:42%">2</button>
+      <button class="hotspot" data-hot="2" style="left:50%;top:22%">3</button>
+      <button class="hotspot" data-hot="3" style="left:50%;top:82%">4</button>
+    </div>
+    <div>
+      <div class="detail-panel" id="boatDetail">
+        <p class="detail-empty">← 点击船上的 1—4 号热点，收集细节徽章。</p>
+      </div>
+      <div class="collect-row" id="boatCollect">
+        <span class="collect-dot">1</span>
+        <span class="collect-dot">2</span>
+        <span class="collect-dot">3</span>
+        <span class="collect-dot">4</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="scene" id="s4">
+  <div class="scene-head">
+    <span class="eyebrow">SCENE 04</span>
+    <h2>谁的冠，谁的秩序</h2>
+    <p class="desc">点击冠上的三类部件：花树、钿花、博鬓。集齐之后，展开“整冠已知信息卡”。</p>
+  </div>
+  <div class="mission">
+    <div class="dot">♛</div>
+    <div>
+      <h3>礼冠部件拼合</h3>
+      <p>花树 12 株、正面钿花 12 枚、两侧博鬓。</p>
+    </div>
+    <div class="mission-right">
+      <div class="count" id="s4Count">已点亮 0 / 3</div>
+      <button class="next-btn" data-next="s5" type="button">下一关 →</button>
+    </div>
+  </div>
+  <div class="crown-wrap">
+    <div class="crown-stage is-crown" id="crownStage">
+      <img class="relic-pic crown-photo" src="images/crown.png" alt="隋萧后钿钗礼冠" onerror="this.style.opacity=.2">
+      <button class="crown-hot" data-part="tree" style="left:50%;top:18%" aria-label="花树"></button>
+      <button class="crown-hot" data-part="gem" style="left:50%;top:46%" aria-label="钿花"></button>
+      <button class="crown-hot" data-part="bo" style="left:23%;top:68%" aria-label="博鬓左"></button>
+      <button class="crown-hot" data-part="bo" style="left:77%;top:68%" aria-label="博鬓右"></button>
+    </div>
+    <div>
+      <div class="crown-list" id="crownList">
+        <button class="crown-item" data-part="tree">
+          <span class="idx">01</span>
+          <span class="txt">花树 · 12 株<small>冠顶的花树形装饰</small></span>
+        </button>
+        <button class="crown-item" data-part="gem">
+          <span class="idx">02</span>
+          <span class="txt">钿花 · 正面 12 枚<small>冠面正中的花形饰片</small></span>
+        </button>
+        <button class="crown-item" data-part="bo">
+          <span class="idx">03</span>
+          <span class="txt">博鬓 · 两侧<small>沿两侧垂下的鬓饰</small></span>
+        </button>
+      </div>
+      <div class="info-card" id="crownInfo">
+        <h4>整冠已知信息卡</h4>
+        <ul>
+          <li>采用金、铜、铁、玻璃、汉白玉、珍珠、木、漆、棉、丝等 <b>10 种材料</b>；</li>
+          <li>经锤揲、焊接、掐丝、镶嵌、鎏金贴金等 <b>12 类工艺</b>；</li>
+          <li>12 株花树、正面 12 枚钿花、两侧博鬓、配套 12 枚钗，合《隋书》对皇后等级钿钗冠的描述；</li>
+          <li>2013 年隋炀帝与萧后墓在扬州被发现。</li>
+        </ul>
+        <span class="src-tag">断代口径以馆方正式说明为准</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="scene" id="s5">
+  <div class="scene-head">
+    <span class="eyebrow">SCENE 05</span>
+    <h2>顺着运河来的羊</h2>
+    <p class="desc">点击羊身三个信息层：珐琅釉色、掐丝纹样、鎏金。集齐后，出现一句开放追问。</p>
+  </div>
+  <div class="mission">
+    <div class="dot">✧</div>
+    <div>
+      <h3>羊尊工艺解码</h3>
+      <p>这只羊在宫里，但它的工艺可能不在宫里。</p>
+    </div>
+    <div class="mission-right">
+      <div class="count" id="s5Count">已解码 0 / 3</div>
+      <button class="next-btn" data-next="s6" type="button">下一关 →</button>
+    </div>
+  </div>
+  <div class="ram-wrap">
+    <div class="ram-stage is-ram" id="ramStage">
+      <img class="relic-pic ram-photo" id="ramImg" src="images/ram.png" alt="掐丝珐琅缠枝花卉鎏金羊型尊" onerror="this.style.opacity=.2">
+      <button class="ram-hot" data-layer="gold" style="left:68%;top:24%" aria-label="鎏金"></button>
+      <button class="ram-hot" data-layer="glaze" style="left:42%;top:50%" aria-label="珐琅釉色"></button>
+      <button class="ram-hot" data-layer="clois" style="left:46%;top:68%" aria-label="掐丝纹样"></button>
+    </div>
+    <div>
+      <div class="ram-list" id="ramList">
+        <button class="ram-item" data-layer="glaze">
+          <span class="idx">A</span>
+          <span class="txt">珐琅釉色<small>天蓝色珐琅釉地</small></span>
+        </button>
+        <button class="ram-item" data-layer="clois">
+          <span class="idx">B</span>
+          <span class="txt">掐丝纹样<small>缠枝花卉，红黄蓝等多色填绘</small></span>
+        </button>
+        <button class="ram-item" data-layer="gold">
+          <span class="idx">C</span>
+          <span class="txt">鎏金<small>羊形尊鎏金部位</small></span>
+        </button>
+      </div>
+      <div class="ram-final" id="ramFinal">
+        <p>这只羊在宫里，但它的工艺可能不在宫里。</p>
+        <span class="src-tag">产地线索待核实 · 暂作开放问题</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="scene" id="s6">
+  <div class="scene-head">
+    <span class="eyebrow">SCENE 06</span>
+    <h2>回到开头</h2>
+    <p class="desc">先看你刚才连的年代，再任选两件文物，为它们合成一个关系标签。</p>
+  </div>
+  <div class="mission">
+    <div class="dot">⇄</div>
+    <div>
+      <h3>关系合成</h3>
+      <p>点选两件文物，再选择关系标签：治水—民生、礼制—工艺、地方—宫廷、控制—共处、不确定。</p>
+    </div>
+    <div class="mission-right">
+      <div class="count" id="s6Count">已合成 0 条</div>
+      <button class="next-btn" data-next="s7" type="button">下一关 →</button>
+    </div>
+  </div>
+  <div class="era-summary" id="eraSummary"></div>
+  <div class="rel-canvas">
+    <div class="rel-artifacts" id="relArtifacts">
+      <button class="rel-art is-crown" data-art="crown" title="隋萧后钿钗礼冠" type="button">
+        <img class="crown-photo" src="images/crown.png" alt="隋萧后钿钗礼冠" onerror="this.style.opacity=.2">
+      </button>
+
+      <button class="rel-art is-sword" data-art="sword" title="镇水铁剑" type="button">
+        <img class="sword-photo" src="images/sword.png" alt="镇水铁剑" onerror="this.style.opacity=.2">
+      </button>
+
+      <button class="rel-art is-boat" data-art="boat" title="白玉渔家乐船形摆件" type="button">
+        <img class="boat-photo" src="images/boat.png" alt="白玉渔家乐船形摆件" onerror="this.style.opacity=.2">
+      </button>
+
+      <button class="rel-art is-ram" data-art="ram" title="掐丝珐琅缠枝花卉鎏金羊型尊" type="button">
+        <img class="ram-photo" src="images/ram.png" alt="掐丝珐琅缠枝花卉鎏金羊型尊" onerror="this.style.opacity=.2">
+      </button>
+    </div>
+    <div class="rel-popup" id="relPopup">
+      <p>它们之间是什么关系？</p>
+      <div class="rel-tags" id="relTags">
+        <button data-tag="治水—民生">治水—民生</button>
+        <button data-tag="礼制—工艺">礼制—工艺</button>
+        <button data-tag="地方—宫廷">地方—宫廷</button>
+        <button data-tag="控制—共处">控制—共处</button>
+        <button data-tag="不确定">不确定</button>
+      </div>
+    </div>
+  </div>
+  <div class="rel-log" id="relLog"></div>
+</section>
+
+<section class="scene" id="s7">
+  <div class="scene-head">
+    <span class="eyebrow">SCENE 07</span>
+    <h2>四件同屏</h2>
+    <p class="desc">把四件文物拖进运河剖面里的任意区域。不设“正确位置”，每放下一件，只显示一句主要信息。</p>
+  </div>
+  <div class="mission">
+    <div class="dot">▦</div>
+    <div>
+      <h3>运河剖面布阵</h3>
+      <p>河底、水面、岸上礼制区、岸上工坊 / 宫廷区，任选放置。</p>
+    </div>
+    <div class="mission-right">
+      <div class="count" id="s7Count">已放置 0 / 4</div>
+      <button class="next-btn" data-next="s8" type="button">下一关 →</button>
+    </div>
+  </div>
+  <div class="profile" id="profile">
+    <div class="profile-col">
+      <div class="zone" data-zone="riverbed">
+        <span class="zlabel">河底<b>RIVERBED</b></span>
+        <div class="slot" id="slot-riverbed">拖一件文物到这里</div>
+      </div>
+      <div class="zone" data-zone="surface">
+        <span class="zlabel">水面<b>WATER SURFACE</b></span>
+        <div class="slot" id="slot-surface">拖一件文物到这里</div>
+      </div>
+    </div>
+    <div class="profile-col">
+      <div class="zone" data-zone="rite">
+        <span class="zlabel">岸上 · 礼制区<b>RITUAL</b></span>
+        <div class="slot" id="slot-rite">拖一件文物到这里</div>
+      </div>
+      <div class="zone" data-zone="court">
+        <span class="zlabel">岸上 · 工坊 / 宫廷区<b>WORKSHOP &amp; COURT</b></span>
+        <div class="slot" id="slot-court">拖一件文物到这里</div>
+      </div>
+    </div>
+  </div>
+  <div class="tray" id="tray">
+    <div class="tray-item" data-art="crown">
+      <div class="t-thumb is-crown">
+        <img class="crown-photo" src="images/crown.png" alt="隋萧后钿钗礼冠" onerror="this.style.opacity=.2">
+      </div>
+      <div class="t-name">隋萧后钿钗礼冠</div>
+    </div>
+
+    <div class="tray-item" data-art="sword">
+      <div class="t-thumb is-sword">
+        <img class="sword-photo" src="images/sword.png" alt="镇水铁剑" onerror="this.style.opacity=.2">
+      </div>
+      <div class="t-name">镇水铁剑</div>
+    </div>
+
+    <div class="tray-item" data-art="boat">
+      <div class="t-thumb is-boat">
+        <img class="boat-photo" src="images/boat.png" alt="白玉渔家乐船形摆件" onerror="this.style.opacity=.2">
+      </div>
+      <div class="t-name">白玉渔家乐船形摆件</div>
+    </div>
+
+    <div class="tray-item" data-art="ram">
+      <div class="t-thumb is-ram">
+        <img class="ram-photo" src="images/ram.png" alt="掐丝珐琅缠枝花卉鎏金羊型尊" onerror="this.style.opacity=.2">
+      </div>
+      <div class="t-name">掐丝珐琅缠枝花卉鎏金羊型尊</div>
+    </div>
+  </div>
+</section>
+
+<section class="scene" id="s8">
+  <div class="scene-head reveal">
+    <span class="eyebrow">EPILOGUE</span>
+    <h2>千年运河 · 千年扬州</h2>
+    <p class="desc">一条河，从未停下。运河在扬州拐了一个弯，也把一个民族的流动记忆，留在了这座城。</p>
+  </div>
+  <div class="epilogue-note reveal" style="--d:.06s">
+    运河在扬州拐了一个弯，也把一个民族的流动记忆，留在了这座城。<br>
+    走进中国大运河博物馆，沿着一条河，读一部流动的中国史。
+  </div>
+  <div class="epilogue-grid reveal" style="--d:.14s">
+    <div class="epilogue-card">
+      <div class="glyph">📍</div>
+      <h3>地址</h3>
+      <p>扬州市广陵区运河三湾生态文化公园内</p>
+    </div>
+    <div class="epilogue-card">
+      <div class="glyph">🕘</div>
+      <h3>开放</h3>
+      <p>09:00 — 17:00（16:00 停止入场，周一闭馆）</p>
+    </div>
+    <div class="epilogue-card">
+      <div class="glyph">🎫</div>
+      <h3>预约</h3>
+      <p>官方微信公众号实名预约，免费开放</p>
+    </div>
+    <div class="epilogue-card">
+      <div class="glyph">🚌</div>
+      <h3>交通</h3>
+      <p>公交 66 / 101 路「博物馆」站下车步行可达</p>
+    </div>
+  </div>
+  <div class="reveal" style="--d:.2s">
+    <button class="to-top" id="toTop" type="button">↑ 返回顶部</button>
+  </div>
+</section>
+
+<footer class="footer">
+  <span><b>一河四器</b> · 扬州中国大运河博物馆藏品的交互式叙事</span>
+  <span></span>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
+<canvas id="stageCanvas" width="480" height="360" hidden aria-hidden="true"></canvas>
+<div id="monitorStrip" hidden></div>
+<script defer src="scratch-export.js"></script>
+</body>
+</html>
